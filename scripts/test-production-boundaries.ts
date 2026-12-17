@@ -45,7 +45,7 @@ try {
     assert.equal((await read(route, 'agency')).status, 403, route);
   }
   assert.equal((await fetch(base + '/api/hrms/terminals/webhook', { method: 'POST',
-    headers: { 'x-terminal-secret': 'SUC-BIO-TERM-2026' } })).status, 403);
+    headers: { 'x-terminal-secret': 'invalid-fixture' } })).status, 403);
   const wrongAudience = issueServiceToken({ callerModuleId: 'audit', targetModuleId: 'crm', tenantId: 'boundary-a', scopes: ['read'] });
   assert.equal((await fetch(base + '/api/auth/session', { headers: { 'x-service-token': wrongAudience } })).status, 403);
   assert.equal((await read('/api/health', 'staff', 'boundary-a', { 'x-tenant-id': 'boundary-b' })).status, 200);

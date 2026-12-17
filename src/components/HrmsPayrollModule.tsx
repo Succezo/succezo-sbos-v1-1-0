@@ -84,8 +84,8 @@ const DEFAULT_GEOFENCE_POLICY: HrmsSecurityPolicy = {
   geofenceCenterLat: 19.0652,
   geofenceCenterLng: 72.8647,
   geofenceRadiusMeters: 500,
-  terminalWebhookEnabled: true,
-  terminalWebhookSecret: 'SUC-BIO-TERM-2026',
+  terminalWebhookEnabled: false,
+  terminalWebhookSecret: '',
   updatedAt: new Date().toISOString(),
 };
 
@@ -328,9 +328,9 @@ export function evaluateBiometricWebhookPayload(
 } {
   const confidenceScore = Number(payload.confidenceScore ?? 0);
   const validConfidence = Number.isFinite(confidenceScore) && confidenceScore >= 0.75;
-  const expectedSecret = policy.terminalWebhookSecret || 'SUC-BIO-TERM-2026';
-  const providedSecret = String(payload.secret ?? expectedSecret);
-  const validSecret = !policy.terminalWebhookEnabled ? false : providedSecret === expectedSecret;
+  const expectedSecret = String(policy.terminalWebhookSecret || '');
+  const providedSecret = String(payload.secret || '');
+  const validSecret = Boolean(policy.terminalWebhookEnabled && expectedSecret.length >= 32 && providedSecret === expectedSecret);
 
   const effectiveLat = payload.lat !== undefined ? Number(payload.lat) : policy.geofenceCenterLat;
   const effectiveLng = payload.lng !== undefined ? Number(payload.lng) : policy.geofenceCenterLng;
@@ -433,18 +433,16 @@ export function useMockBiometricService({
           triggeredAlertId = verifiedLoc.alert?.id;
         }
 
-        const effectiveAllowed =
-          preflight.validSecret && preflight.validConfidence && liveLocationResult.verified;
-
-        // Forward event to backend hardware webhook endpoint when online
-        let serverStatus = effectiveAllowed ? 200 : preflight.validSecret ? 403 : 401;
-        let serverError = preflight.reason;
+        // The server is authoritative. A local preflight cannot authorize a punch.
+        let effectiveAllowed = false;
+        let serverStatus = 503;
+        let serverError: string | undefined = preflight.reason || 'Webhook verification unavailable.';
         try {
           const res = await authorizedFetch('/api/hrms/terminals/webhook', {
             method: 'POST',
             headers: {
               'x-tenant-id': tenantId,
-              'x-terminal-secret': payload.secret || locationVerifier.policy.terminalWebhookSecret,
+              'x-terminal-secret': String(payload.secret || ''),
             },
             body: JSON.stringify({
               ...payload,
@@ -453,14 +451,14 @@ export function useMockBiometricService({
               accuracyMeters: payload.accuracyMeters ?? 12,
             }),
           });
-          if (res.status !== 401 || !preflight.validSecret) {
-            serverStatus = res.status;
-          }
+          serverStatus = res.status;
           const data = await res.json().catch(() => ({}));
+          effectiveAllowed = res.ok && data.success === true &&
+            preflight.validConfidence && liveLocationResult.verified;
           if (data?.alert?.id) triggeredAlertId = data.alert.id;
-          if (data?.error && !effectiveAllowed) serverError = data.error;
+          serverError = data?.error || (effectiveAllowed ? undefined : preflight.reason || 'Webhook verification failed.');
         } catch {
-          // Offline / sandbox resilient fallback uses deterministic preflight + locationGuard verdict
+          serverError = 'Webhook verification unavailable. No punch was approved locally.';
         }
 
         const receipt: BiometricWebhookReceipt = {
@@ -481,7 +479,7 @@ export function useMockBiometricService({
           mockDetected: liveLocationResult.mockDetected,
           verdictLabel: effectiveAllowed
             ? 'Verified & Clocked'
-            : !preflight.validSecret
+            : serverStatus === 401 || serverStatus === 403
               ? 'Rejected · Invalid Secret'
               : !preflight.validConfidence
                 ? 'Blocked · Biometric Mismatch'
@@ -676,7 +674,7 @@ export const HrmsPayrollModule: React.FC<HrmsPayrollModuleProps> = ({
         eventId: 'ZK-2026-8841',
         deviceBrand: 'ZKTeco',
         terminalId: 'ZK-FACE-BKC-01',
-        secret: 'SUC-BIO-TERM-2026',
+        secret: '',
         employeeId: DEFAULT_EMPLOYEES[0].id,
         employeeCode: DEFAULT_EMPLOYEES[0].employeeCode,
         employeeName: DEFAULT_EMPLOYEES[0].name,
@@ -722,7 +720,7 @@ export const HrmsPayrollModule: React.FC<HrmsPayrollModuleProps> = ({
     setWebhookError(null);
     const centerLat = locationGuard.policy.geofenceCenterLat;
     const centerLng = locationGuard.policy.geofenceCenterLng;
-    const secret = locationGuard.policy.terminalWebhookSecret || 'SUC-BIO-TERM-2026';
+    const secret = ''; // Enter the tenant's configured webhook credential when testing.
     const base: HardwareBiometricWebhookPayload = {
       eventId: `EVT-${Date.now().toString(36).toUpperCase().slice(-6)}`,
       deviceBrand: mode === 'geofence_breach' ? 'eSSL' : mode === 'mock_gps' ? 'Mantra' : mode === 'low_confidence' ? 'Hikvision' : 'ZKTeco',
