@@ -1,0 +1,621 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "User profile with role-based access information (Superadmin, Admin, Agency, Staff, Client).",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "The unique Firebase Auth UID."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "User email address."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "User display name."
+        },
+        "photoURL": {
+          "type": "string",
+          "description": "User avatar URL."
+        },
+        "role": {
+          "type": "string",
+          "enum": ["superadmin", "admin", "agency", "staff", "client"],
+          "description": "User authorization tier."
+        },
+        "agencyName": {
+          "type": "string",
+          "maxLength": 100,
+          "description": "Name of affiliated agency if role is agency."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Creation timestamp."
+        }
+      },
+      "required": ["uid", "email", "role"]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "Luxury product, sovereign compute node, or bespoke allocation salon offering.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "maxLength": 150,
+          "description": "Product title."
+        },
+        "subtitle": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Product subtitle."
+        },
+        "price": {
+          "type": "number",
+          "description": "Numeric price in USD or CHF."
+        },
+        "formattedPrice": {
+          "type": "string",
+          "maxLength": 60,
+          "description": "Display price string."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["saas_cluster", "real_estate", "design_edition", "horology"],
+          "description": "Product category."
+        },
+        "modality": {
+          "type": "string",
+          "enum": ["boutique", "catalog", "private_allocation"],
+          "description": "Shopping modality."
+        },
+        "stock": {
+          "type": "integer",
+          "description": "Available inventory units."
+        },
+        "sku": {
+          "type": "string",
+          "maxLength": 60,
+          "description": "Stock Keeping Unit."
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 2000,
+          "description": "Full product description and provenance."
+        },
+        "leadTime": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Fulfillment or assembly lead time."
+        },
+        "imageType": {
+          "type": "string",
+          "enum": ["monolith", "chronometer", "pavilion", "prism"],
+          "description": "Procedural 3D model archetype."
+        }
+      },
+      "required": ["title", "price", "category", "sku"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Customer purchase order, wire mandate, or private allocation reservation.",
+      "type": "object",
+      "properties": {
+        "orderNumber": {
+          "type": "string",
+          "maxLength": 60,
+          "description": "Unique readable order reference code."
+        },
+        "clientEmail": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 150,
+          "description": "Purchaser email."
+        },
+        "clientName": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Purchaser full name."
+        },
+        "total": {
+          "type": "number",
+          "description": "Total order amount."
+        },
+        "formattedTotal": {
+          "type": "string",
+          "maxLength": 60,
+          "description": "Formatted total."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "processing", "fulfilled", "cancelled"],
+          "description": "Fulfillment stage."
+        },
+        "paymentMethod": {
+          "type": "string",
+          "enum": ["wire", "card", "allocation_escrow"],
+          "description": "Payment modality."
+        },
+        "shippingAddress": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Delivery destination or private salon dispatch address."
+        },
+        "assignedStaffId": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "UID of staff member handling fulfillment."
+        },
+        "agencyAttribution": {
+          "type": "string",
+          "maxLength": 100,
+          "description": "Affiliated agency partner code."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Creation timestamp."
+        }
+      },
+      "required": ["orderNumber", "clientEmail", "total", "status", "createdAt"]
+    },
+    "SiteConfig": {
+      "title": "SiteConfig",
+      "description": "Customizable branding, typography, and content for a specific industry template.",
+      "type": "object",
+      "properties": {
+        "templateId": {
+          "type": "string",
+          "description": "Industry template identifier (saas, realestate, agency, couture)."
+        },
+        "brandName": {
+          "type": "string",
+          "maxLength": 100,
+          "description": "Brand wordmark."
+        },
+        "tagline": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Brand descriptor."
+        },
+        "fontFamily": {
+          "type": "string",
+          "enum": ["sans", "serif", "cormorant", "cinzel"],
+          "description": "Typography system."
+        },
+        "accentColor": {
+          "type": "string",
+          "maxLength": 30,
+          "description": "Primary accent hex code."
+        },
+        "modelType": {
+          "type": "string",
+          "enum": ["monolith", "chronometer", "pavilion", "prism"],
+          "description": "Active 3D model."
+        },
+        "defaultFinish": {
+          "type": "string",
+          "enum": ["titanium", "gold", "onyx", "crystal"],
+          "description": "Material finish preset."
+        },
+        "headline": {
+          "type": "string",
+          "maxLength": 250,
+          "description": "Hero display headline."
+        },
+        "subheadline": {
+          "type": "string",
+          "maxLength": 600,
+          "description": "Hero value proposition prose."
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Last updated timestamp."
+        },
+        "updatedBy": {
+          "type": "string",
+          "description": "Admin UID who saved the changes."
+        }
+      },
+      "required": ["templateId", "brandName", "headline"]
+    },
+    "Inquiry": {
+      "title": "Inquiry",
+      "description": "Confidential client project mandate and lead submission.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Client full name."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 150,
+          "description": "Client email address."
+        },
+        "company": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Company or family office name."
+        },
+        "interest": {
+          "type": "string",
+          "maxLength": 150,
+          "description": "Mandate focus or tier."
+        },
+        "budget": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Anticipated capital budget."
+        },
+        "message": {
+          "type": "string",
+          "maxLength": 2000,
+          "description": "Confidential briefing details."
+        },
+        "templateId": {
+          "type": "string",
+          "description": "Industry template ID where the lead was generated."
+        },
+        "assignedStaffId": {
+          "type": "string",
+          "description": "UID of assigned staff member."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Submission ISO timestamp."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["new", "contacted", "closed"],
+          "description": "Inquiry triage status."
+        }
+      },
+      "required": ["name", "email", "createdAt"]
+    },
+    "GbpLocation": {
+      "title": "GbpLocation",
+      "description": "Google Business Profile location profile with hours, services, local posts, Q&A, and insights.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "businessName": { "type": "string", "maxLength": 200 },
+        "storeCode": { "type": "string", "maxLength": 80 },
+        "primaryCategory": { "type": "string", "maxLength": 150 },
+        "verificationStatus": { "type": "string", "enum": ["verified", "pending_pin", "postcard_requested", "unverified"] },
+        "city": { "type": "string", "maxLength": 120 },
+        "phone": { "type": "string", "maxLength": 60 },
+        "updatedAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "businessName", "primaryCategory", "verificationStatus"]
+    },
+    "GbpReview": {
+      "title": "GbpReview",
+      "description": "Google Business Profile customer review record and auto-reply state.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "locationId": { "type": "string", "maxLength": 128 },
+        "reviewerName": { "type": "string", "maxLength": 120 },
+        "starRating": { "type": "integer" },
+        "comment": { "type": "string", "maxLength": 4000 },
+        "replyStatus": { "type": "string", "enum": ["pending", "queued_approval", "auto_replied", "manual_replied"] }
+      },
+      "required": ["id", "locationId", "reviewerName", "starRating", "replyStatus"]
+    },
+    "GrowthSocialPost": {
+      "title": "GrowthSocialPost",
+      "description": "Omnichannel social media post, Reel, Short, Carousel, or Thread.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "maxLength": 200 },
+        "format": { "type": "string", "enum": ["feed_post", "reel_short", "carousel", "story", "thread", "video"] },
+        "status": { "type": "string", "enum": ["published", "scheduled", "draft"] },
+        "scheduledDate": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "title", "format", "status"]
+    },
+    "KeywordRule": {
+      "title": "KeywordRule",
+      "description": "Keyword trigger rule for automated post, reel, short, and DM replies.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 200 },
+        "matchMode": { "type": "string", "enum": ["contains", "exact", "regex"] },
+        "actionMode": { "type": "string", "enum": ["auto_send", "approval_queue"] },
+        "enabled": { "type": "boolean" }
+      },
+      "required": ["id", "name", "matchMode", "actionMode"]
+    },
+    "SocialInboxThread": {
+      "title": "SocialInboxThread",
+      "description": "Threaded social comment, Reel reply, or Direct Message conversation.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "platform": { "type": "string", "enum": ["facebook", "instagram", "twitter", "linkedin", "youtube"] },
+        "surface": { "type": "string", "enum": ["post_comment", "reel_comment", "youtube_short", "direct_message"] },
+        "patronHandle": { "type": "string", "maxLength": 120 },
+        "status": { "type": "string", "enum": ["unread", "auto_replied", "queued_approval", "resolved"] }
+      },
+      "required": ["id", "platform", "surface", "status"]
+    },
+    "GrowthChannel": {
+      "title": "GrowthChannel",
+      "description": "Connected social media or Google Business Profile integration record.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64 },
+        "displayName": { "type": "string", "maxLength": 120 },
+        "connected": { "type": "boolean" },
+        "connectionMode": { "type": "string", "enum": ["sandbox", "oauth_live", "token_configured"] }
+      },
+      "required": ["id", "displayName", "connected"]
+    },
+    "TenantBusinessProfile": {
+      "title": "TenantBusinessProfile",
+      "description": "Tenant legal entity, tax identifiers (PAN/GSTIN/Udyam), invoice numbering, and operating mode (solo vs team).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "tenantId": { "type": "string", "maxLength": 64 },
+        "businessName": { "type": "string", "maxLength": 160 },
+        "legalName": { "type": "string", "maxLength": 200 },
+        "entityType": { "type": "string", "enum": ["sole_proprietorship", "opc", "llp", "pvt_ltd", "partnership", "freelancer"] },
+        "operatingMode": { "type": "string", "enum": ["solo", "team"] },
+        "dataMode": { "type": "string", "enum": ["clean_production", "demo_sandbox"] }
+      },
+      "required": ["id", "tenantId", "businessName", "entityType", "operatingMode"]
+    },
+    "LedgerAccount": {
+      "title": "LedgerAccount",
+      "description": "Double-entry Chart of Accounts node scoped per tenant.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "tenantId": { "type": "string", "maxLength": 64 },
+        "code": { "type": "string", "maxLength": 32 },
+        "name": { "type": "string", "maxLength": 120 },
+        "type": { "type": "string", "enum": ["asset", "liability", "equity", "income", "expense"] },
+        "normalBalance": { "type": "string", "enum": ["debit", "credit"] }
+      },
+      "required": ["id", "tenantId", "code", "name", "type", "normalBalance"]
+    },
+    "JournalEntry": {
+      "title": "JournalEntry",
+      "description": "Immutable double-entry accounting journal (reversals create compensating entries).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "tenantId": { "type": "string", "maxLength": 64 },
+        "entryNumber": { "type": "string", "maxLength": 64 },
+        "entryDate": { "type": "string", "maxLength": 32 },
+        "description": { "type": "string", "maxLength": 500 },
+        "status": { "type": "string", "enum": ["posted", "reversed"] },
+        "totalDebit": { "type": "number" },
+        "totalCredit": { "type": "number" }
+      },
+      "required": ["id", "tenantId", "entryNumber", "entryDate", "status", "totalDebit", "totalCredit"]
+    },
+    "ExpenseRecord": {
+      "title": "ExpenseRecord",
+      "description": "Vendor expense bill, payment account, and GST Input Tax Credit tracking.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "tenantId": { "type": "string", "maxLength": 64 },
+        "expenseNumber": { "type": "string", "maxLength": 64 },
+        "vendorName": { "type": "string", "maxLength": 160 },
+        "totalINR": { "type": "number" },
+        "status": { "type": "string", "enum": ["recorded", "reimbursed", "voided"] }
+      },
+      "required": ["id", "tenantId", "expenseNumber", "vendorName", "totalINR", "status"]
+    },
+    "BankStatementTx": {
+      "title": "BankStatementTx",
+      "description": "Imported bank feed line item matched against ledger journal entries.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "tenantId": { "type": "string", "maxLength": 64 },
+        "date": { "type": "string", "maxLength": 32 },
+        "amountINR": { "type": "number" },
+        "direction": { "type": "string", "enum": ["credit", "debit"] },
+        "matchedStatus": { "type": "string", "enum": ["unmatched", "matched", "ignored"] }
+      },
+      "required": ["id", "tenantId", "date", "amountINR", "direction", "matchedStatus"]
+    },
+    "ProposalContract": {
+      "title": "ProposalContract",
+      "description": "Client proposals, quotations, SOWs, NDAs, and signed agreements.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "tenantId": { "type": "string", "maxLength": 64 },
+        "docNumber": { "type": "string", "maxLength": 64 },
+        "title": { "type": "string", "maxLength": 200 },
+        "clientEmail": { "type": "string", "maxLength": 150 },
+        "totalINR": { "type": "number" },
+        "status": { "type": "string", "enum": ["draft", "sent", "viewed", "accepted", "signed", "declined", "expired"] }
+      },
+      "required": ["id", "tenantId", "docNumber", "title", "status"]
+    },
+    "RetainerSchedule": {
+      "title": "RetainerSchedule",
+      "description": "Recurring client retainer billing schedule.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "tenantId": { "type": "string", "maxLength": 64 },
+        "title": { "type": "string", "maxLength": 200 },
+        "amountINR": { "type": "number" },
+        "frequency": { "type": "string", "enum": ["monthly", "quarterly", "annual"] },
+        "status": { "type": "string", "enum": ["active", "paused", "ended"] }
+      },
+      "required": ["id", "tenantId", "title", "amountINR", "frequency", "status"]
+    },
+    "ComplianceItem": {
+      "title": "ComplianceItem",
+      "description": "Statutory GST, TDS, MCA/OPC filings, and renewal reminders.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "tenantId": { "type": "string", "maxLength": 64 },
+        "title": { "type": "string", "maxLength": 200 },
+        "dueDate": { "type": "string", "maxLength": 32 },
+        "status": { "type": "string", "enum": ["upcoming", "in_progress", "filed", "overdue"] }
+      },
+      "required": ["id", "tenantId", "title", "dueDate", "status"]
+    },
+    "FounderNote": {
+      "title": "FounderNote",
+      "description": "Solo founder cockpit priorities, decisions, and weekly targets.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "tenantId": { "type": "string", "maxLength": 64 },
+        "kind": { "type": "string", "enum": ["priority", "decision", "meeting_note", "weekly_target"] },
+        "title": { "type": "string", "maxLength": 200 },
+        "status": { "type": "string", "enum": ["open", "done"] }
+      },
+      "required": ["id", "tenantId", "kind", "title", "status"]
+    },
+    "SupportTicket": {
+      "title": "SupportTicket",
+      "description": "Omnichannel support ticket with AI urgency and topic classification metadata.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "tenantId": { "type": "string", "maxLength": 64 },
+        "customerName": { "type": "string", "maxLength": 120 },
+        "customerEmail": { "type": "string", "format": "email", "maxLength": 150 },
+        "subject": { "type": "string", "maxLength": 300 },
+        "priority": { "type": "string", "enum": ["Critical", "High", "Medium", "Low"] },
+        "urgency": { "type": "string", "enum": ["Critical", "High", "Medium", "Low"] },
+        "topic": { "type": "string", "maxLength": 80 },
+        "status": { "type": "string", "enum": ["open", "in_progress", "resolved", "closed"] }
+      },
+      "required": ["id", "customerName", "subject", "priority", "status"]
+    },
+    "RagResponseFeedback": {
+      "title": "RagResponseFeedback",
+      "description": "Thumbs up/down staff verification feedback on RAG answers stored for future AI response fine-tuning.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "tenantId": { "type": "string", "maxLength": 64 },
+        "responseId": { "type": "string", "maxLength": 128 },
+        "ticketId": { "type": "string", "maxLength": 128 },
+        "ticketSubject": { "type": "string", "maxLength": 240 },
+        "query": { "type": "string", "maxLength": 500 },
+        "answerText": { "type": "string", "maxLength": 4000 },
+        "sourceDocumentTitle": { "type": "string", "maxLength": 200 },
+        "confidenceScore": { "type": "number" },
+        "vote": { "type": "string", "enum": ["up", "down"] },
+        "comment": { "type": "string", "maxLength": 500 },
+        "engineUsed": { "type": "string", "enum": ["pgvector", "sql_fts"] },
+        "createdByUid": { "type": "string", "maxLength": 128 },
+        "createdByEmail": { "type": "string", "maxLength": 150 },
+        "createdAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "tenantId", "query", "answerText", "sourceDocumentTitle", "confidenceScore", "vote", "engineUsed", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "User profiles and 5-tier security roles (superadmin, admin, agency, staff, client)."
+    },
+    "/products/{productId}": {
+      "schema": "Product",
+      "description": "Catalog and inventory."
+    },
+    "/orders/{orderId}": {
+      "schema": "Order",
+      "description": "Customer purchase orders and fulfillment mandates."
+    },
+    "/site_configs/{templateId}": {
+      "schema": "SiteConfig",
+      "description": "Dynamic template configurations and branding overrides."
+    },
+    "/inquiries/{inquiryId}": {
+      "schema": "Inquiry",
+      "description": "Inbound client inquiries and leads."
+    },
+    "/gbp_locations/{locationId}": {
+      "schema": "GbpLocation",
+      "description": "Google Business Profile multi-location listings, services, posts, Q&A, and insights."
+    },
+    "/gbp_reviews/{reviewId}": {
+      "schema": "GbpReview",
+      "description": "Google Business Profile reviews and auto-reply queue."
+    },
+    "/growth_social_posts/{postId}": {
+      "schema": "GrowthSocialPost",
+      "description": "Scheduled and published social posts, Reels, Shorts, and threads."
+    },
+    "/keyword_rules/{ruleId}": {
+      "schema": "KeywordRule",
+      "description": "Automated keyword triggers for social comments, Reels, and DMs."
+    },
+    "/social_inbox/{threadId}": {
+      "schema": "SocialInboxThread",
+      "description": "Unified social comment and direct message inbox threads."
+    },
+    "/growth_channels/{channelId}": {
+      "schema": "GrowthChannel",
+      "description": "OAuth and channel connection state for GBP, FB, IG, X, LinkedIn, and YouTube."
+    },
+    "/tenants/{tenantId}": {
+      "schema": "TenantBusinessProfile",
+      "description": "Tenant business identity, GST/PAN metadata, invoice numbering, and solo/team mode."
+    },
+    "/ledger_accounts/{accountId}": {
+      "schema": "LedgerAccount",
+      "description": "Chart of Accounts for double-entry bookkeeping."
+    },
+    "/ledger_entries/{entryId}": {
+      "schema": "JournalEntry",
+      "description": "Balanced double-entry journal postings and reversals."
+    },
+    "/expenses/{expenseId}": {
+      "schema": "ExpenseRecord",
+      "description": "Expenses and GST Input Tax Credit records."
+    },
+    "/bank_transactions/{txId}": {
+      "schema": "BankStatementTx",
+      "description": "Imported bank statement transactions and reconciliation links."
+    },
+    "/proposals_contracts/{docId}": {
+      "schema": "ProposalContract",
+      "description": "Proposals, quotations, SOWs, NDAs, and contract sign-off records."
+    },
+    "/retainer_schedules/{retainerId}": {
+      "schema": "RetainerSchedule",
+      "description": "Recurring retainer schedules and renewal tracking."
+    },
+    "/compliance_items/{itemId}": {
+      "schema": "ComplianceItem",
+      "description": "Compliance filing obligations and business renewal deadlines."
+    },
+    "/founder_notes/{noteId}": {
+      "schema": "FounderNote",
+      "description": "Founder cockpit daily priorities, decisions, and meeting notes."
+    },
+    "/support_tickets/{ticketId}": {
+      "schema": "SupportTicket",
+      "description": "Customer support tickets auto-tagged by urgency and topic."
+    },
+    "/rag_feedback/{feedbackId}": {
+      "schema": "RagResponseFeedback",
+      "description": "Support staff thumbs up/down feedback on RAG knowledge answers for AI fine-tuning."
+    }
+  }
+}

@@ -1,0 +1,809 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+@custom-variant light (&:where(.light, .light *));
+
+@layer base {
+  :root {
+    --font-serif: 'Playfair Display', Georgia, serif;
+    --font-cormorant: 'Cormorant Garamond', Georgia, serif;
+    --font-cinzel: 'Cinzel', serif;
+    --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    --font-body: 'DM Sans', system-ui, -apple-system, sans-serif;
+    --ds-body-font: var(--font-body);
+    --ds-btn-radius: 12px;
+    --ds-btn-hover-scale: 1.028;
+    --ds-btn-hover-y: -3px;
+    --ds-card-radius: 16px;
+    --ds-tilt-deg: 6deg;
+    --ds-nav-surface: rgba(7, 19, 44, 0.82);
+    --ds-nav-accent: #ff6b1a;
+    --sz-corenge: #ff6b1a;
+    --sz-corenge-bright: #ff8a3d;
+    --sz-corenge-deep: #d9480f;
+    --sz-amber: #ff6b1a;
+    --sz-teal: #14b8a6;
+    --sz-teal-bright: #5eead4;
+    --sz-cobalt: #2563eb;
+    --sz-navy-deep: #040c1e;
+    --sz-navy-mid: #08193b;
+    --sz-navy-glow: #0c2654;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--ds-body-font, var(--font-body));
+  }
+
+  body {
+    font-family: var(--ds-body-font, var(--font-body));
+    transition: background-color 200ms cubic-bezier(0.16, 1, 0.3, 1), color 200ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  h1, h2, h3, .font-display {
+    letter-spacing: -0.02em;
+  }
+}
+
+/* Global Design System Typography Scope (Whole App or Landing Only) */
+html[data-ds-scope="whole_app"] h1,
+html[data-ds-scope="landing_only"] .ds-landing-root h1 {
+  font-family: var(--ds-h1-font, inherit);
+  font-weight: var(--ds-h1-weight, 700);
+  letter-spacing: var(--ds-h1-tracking, -0.02em);
+  color: var(--ds-h1-color, inherit);
+}
+html[data-ds-scope="whole_app"] h2,
+html[data-ds-scope="landing_only"] .ds-landing-root h2 {
+  font-family: var(--ds-h2-font, inherit);
+  font-weight: var(--ds-h2-weight, 700);
+  letter-spacing: var(--ds-h2-tracking, -0.02em);
+  color: var(--ds-h2-color, inherit);
+}
+html[data-ds-scope="whole_app"] h3,
+html[data-ds-scope="landing_only"] .ds-landing-root h3 {
+  font-family: var(--ds-h3-font, inherit);
+  font-weight: var(--ds-h3-weight, 600);
+  letter-spacing: var(--ds-h3-tracking, 0em);
+  color: var(--ds-h3-color, inherit);
+}
+html[data-ds-scope="whole_app"] h4,
+html[data-ds-scope="landing_only"] .ds-landing-root h4 {
+  font-family: var(--ds-h4-font, inherit);
+  font-weight: var(--ds-h4-weight, 600);
+  letter-spacing: var(--ds-h4-tracking, 0em);
+  color: var(--ds-h4-color, inherit);
+}
+html[data-ds-scope="whole_app"] h5,
+html[data-ds-scope="landing_only"] .ds-landing-root h5 {
+  font-family: var(--ds-h5-font, inherit);
+  font-weight: var(--ds-h5-weight, 600);
+  letter-spacing: var(--ds-h5-tracking, 0.03em);
+  color: var(--ds-h5-color, inherit);
+}
+
+/* Multi-color gradient headings when user selects 2-stop or 3-stop pattern */
+.ds-gradient-heading {
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent !important;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Tactile Button Customization & Spring Bounce Physics */
+.ds-btn {
+  border-radius: var(--ds-btn-radius, 12px) !important;
+  transition: transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 200ms ease, filter 180ms ease;
+  will-change: transform;
+}
+
+html[data-ds-btn-style="tactile_3d"] .ds-btn-primary {
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.24), 0 10px 20px -6px rgba(0, 0, 0, 0.28);
+}
+
+html[data-ds-btn-style="glass"] .ds-btn-primary {
+  backdrop-filter: blur(14px) saturate(150%);
+  -webkit-backdrop-filter: blur(14px) saturate(150%);
+  border: 1px solid rgba(255, 206, 168, 0.56);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 240, 224, 0.55),
+    0 10px 26px -6px rgba(255, 107, 26, 0.52),
+    0 4px 12px -4px rgba(4, 12, 30, 0.52);
+}
+
+html[data-sz-design="sz-glassed"] .ds-btn-primary,
+.sz-btn-corenge {
+  background-color: #ff6b1a !important;
+  background-image: linear-gradient(180deg, #ff8f44 0%, #ff6b1a 52%, #dc4d09 100%) !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(255, 206, 168, 0.58) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 242, 228, 0.58),
+    0 10px 26px -6px rgba(255, 107, 26, 0.54),
+    0 4px 12px -3px rgba(4, 12, 30, 0.45) !important;
+  text-shadow: 0 1px 2px rgba(124, 45, 18, 0.35);
+}
+
+html[data-sz-design="sz-glassed"] .ds-btn-primary:hover,
+.sz-btn-corenge:hover {
+  background-image: linear-gradient(180deg, #ff9d57 0%, #ff7726 52%, #e6550e 100%) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 246, 234, 0.68),
+    0 14px 32px -6px rgba(255, 107, 26, 0.68),
+    0 6px 14px -4px rgba(4, 12, 30, 0.5) !important;
+}
+
+html[data-ds-btn-style="outline"] .ds-btn-primary {
+  background: transparent !important;
+  border: 1.5px solid currentColor;
+  box-shadow: none;
+}
+
+html[data-ds-btn-style="gradient"] .ds-btn-primary {
+  background-image: linear-gradient(125deg, var(--ds-color-2, #ff6b1a), var(--ds-color-3, #14b8a6)) !important;
+  box-shadow: 0 8px 22px -6px rgba(0, 0, 0, 0.35);
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  html[data-ds-btn-bounce="lift"] .ds-btn:hover {
+    transform: translateY(-2px);
+  }
+  html[data-ds-btn-bounce="spring_bounce"] .ds-btn:hover {
+    transform: translateY(var(--ds-btn-hover-y, -3px)) scale(var(--ds-btn-hover-scale, 1.03));
+  }
+  html[data-ds-btn-bounce="pop_3d"] .ds-btn:hover {
+    transform: perspective(600px) translateY(var(--ds-btn-hover-y, -4px)) translateZ(8px) scale(var(--ds-btn-hover-scale, 1.04));
+  }
+  .ds-btn:active {
+    transform: translateY(1px) scale(0.97) !important;
+  }
+}
+
+/* Navigation Shell Visual Patterns */
+.ds-nav-pattern-solid {
+  background-color: var(--ds-nav-surface);
+}
+.ds-nav-pattern-glass {
+  background-color: color-mix(in srgb, var(--ds-nav-surface) 82%, transparent);
+  backdrop-filter: blur(16px) saturate(160%);
+}
+.ds-nav-pattern-dots {
+  background-color: var(--ds-nav-surface);
+  background-image: radial-gradient(color-mix(in srgb, var(--ds-nav-accent) 22%, transparent) 1px, transparent 1px);
+  background-size: 14px 14px;
+}
+.ds-nav-pattern-grid {
+  background-color: var(--ds-nav-surface);
+  background-image:
+    linear-gradient(to right, color-mix(in srgb, var(--ds-nav-accent) 12%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--ds-nav-accent) 12%, transparent) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+.ds-nav-pattern-mesh {
+  background-color: var(--ds-nav-surface);
+  background-image:
+    radial-gradient(at 15% 20%, color-mix(in srgb, var(--ds-nav-accent) 18%, transparent) 0px, transparent 55%),
+    radial-gradient(at 85% 80%, color-mix(in srgb, var(--ds-color-3, #38bdf8) 14%, transparent) 0px, transparent 55%);
+}
+
+/* 3D Perspective Card Depth */
+.ds-card-3d {
+  border-radius: var(--ds-card-radius, 16px);
+  transform-style: preserve-3d;
+  transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 220ms ease, border-color 200ms ease;
+}
+
+/* ============================================================================
+   SZ GLASSED — Cosmic Orbital Midnight Sapphire, Royal-Cobalt Glass & Corenge CTA
+   Complete persona replication with full Dark & Light dual-theme parity
+   ============================================================================ */
+
+/* Dark Mode Cosmic Orbital Canvas (Midnight Navy + Aqua-Teal & Cobalt Auroras + Orbital Rings) */
+html.dark[data-sz-design="sz-glassed"] body,
+html.dark[data-sz-design="sz-glassed"] .ds-landing-root,
+html.dark[data-sz-design="sz-glassed"] .sz-glassed-canvas,
+html.dark[data-sz-design="sz-glassed"] .sz-glassed-workspace {
+  background-color: #040c1e;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1440' height='900' viewBox='0 0 1440 900' fill='none'%3E%3Ccircle cx='1240' cy='110' r='540' stroke='%2393C5FD' stroke-opacity='0.075' stroke-width='1.2'/%3E%3Ccircle cx='1240' cy='110' r='360' stroke='%235EEAD4' stroke-opacity='0.065' stroke-width='1'/%3E%3Ccircle cx='160' cy='760' r='480' stroke='%2393C5FD' stroke-opacity='0.065' stroke-width='1.2'/%3E%3Ccircle cx='160' cy='760' r='290' stroke='%23FF8A3D' stroke-opacity='0.055' stroke-width='1'/%3E%3Ccircle cx='280' cy='140' r='1.3' fill='%23E2E8F0' fill-opacity='0.34'/%3E%3Ccircle cx='610' cy='86' r='1.1' fill='%23BAE6FD' fill-opacity='0.38'/%3E%3Ccircle cx='980' cy='210' r='1.2' fill='%2399F6E4' fill-opacity='0.32'/%3E%3Ccircle cx='1320' cy='420' r='1.4' fill='%23E2E8F0' fill-opacity='0.3'/%3E%3Ccircle cx='420' cy='580' r='1.1' fill='%23BFDBFE' fill-opacity='0.28'/%3E%3Ccircle cx='830' cy='710' r='1.3' fill='%23FDBA74' fill-opacity='0.32'/%3E%3Ccircle cx='1160' cy='790' r='1.1' fill='%2399F6E4' fill-opacity='0.28'/%3E%3Ccircle cx='140' cy='380' r='1.2' fill='%23E2E8F0' fill-opacity='0.28'/%3E%3C/svg%3E"),
+    radial-gradient(ellipse 68% 48% at 88% 6%, rgba(28, 206, 194, 0.25) 0%, rgba(20, 184, 166, 0.07) 44%, transparent 72%),
+    radial-gradient(ellipse 62% 54% at 8% 32%, rgba(45, 108, 240, 0.26) 0%, rgba(29, 78, 216, 0.08) 48%, transparent 74%),
+    radial-gradient(ellipse 46% 40% at 84% 88%, rgba(255, 107, 26, 0.14) 0%, transparent 66%),
+    radial-gradient(ellipse 44% 38% at 16% 88%, rgba(20, 184, 166, 0.13) 0%, transparent 64%),
+    linear-gradient(155deg, #040c1e 0%, #08193b 46%, #0c2654 100%);
+  background-attachment: fixed;
+  background-size: cover, auto, auto, auto, auto, auto;
+  background-position: center top, center, center, center, center, center;
+}
+
+/* Let default dark landing sections, preview bar & footer inherit the continuous cosmic orbital canvas */
+html.dark[data-sz-design="sz-glassed"] .ds-landing-root .ds-block-root[data-block-custom-colors="false"][data-block-surface="flat"] > section,
+html.dark[data-sz-design="sz-glassed"] .ds-landing-root .ds-block-root[data-block-custom-colors="false"][data-block-surface="flat"] .ds-block-inner > section,
+html.dark[data-sz-design="sz-glassed"] .ds-landing-root .ds-block-root[data-block-custom-colors="false"][data-block-surface="default"] > section,
+html.dark[data-sz-design="sz-glassed"] .ds-landing-root .ds-block-root[data-block-custom-colors="false"][data-block-surface="default"] .ds-block-inner > section,
+html.dark[data-sz-design="sz-glassed"] .ds-landing-root .sz-preview-strip,
+html.dark[data-sz-design="sz-glassed"] .ds-landing-root footer {
+  background-color: transparent;
+  background-image: none;
+  border-color: rgba(134, 188, 255, 0.16);
+}
+
+/* Dark Mode Signature Royal-Cobalt Translucent Glass Cards */
+html.dark[data-sz-design="sz-glassed"] .ds-block-root[data-block-custom-colors="false"] .ds-block-card,
+html.dark[data-sz-design="sz-glassed"] .ds-card-3d,
+html.dark[data-sz-design="sz-glassed"] .sz-glass-panel {
+  background: linear-gradient(180deg, rgba(66, 122, 228, 0.44) 0%, rgba(24, 58, 134, 0.68) 54%, rgba(9, 26, 72, 0.86) 100%);
+  backdrop-filter: blur(18px) saturate(150%);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  border-color: rgba(134, 188, 255, 0.36);
+  box-shadow:
+    inset 0 1px 0 rgba(212, 232, 255, 0.34),
+    0 20px 44px -22px rgba(2, 8, 23, 0.84);
+}
+
+html.dark[data-sz-design="sz-glassed"] .ds-block-root[data-block-custom-colors="false"] .ds-block-card:hover,
+html.dark[data-sz-design="sz-glassed"] .sz-glass-panel:hover {
+  border-color: rgba(162, 206, 255, 0.54);
+  box-shadow:
+    inset 0 1px 0 rgba(226, 240, 255, 0.44),
+    0 24px 50px -18px rgba(8, 25, 59, 0.9),
+    0 0 0 1px rgba(45, 212, 191, 0.18);
+}
+
+/* Dark Mode Signature Copper-Orange Callout Panel / Highlighted Card */
+html.dark[data-sz-design="sz-glassed"] .sz-callout-corenge {
+  background: linear-gradient(180deg, rgba(138, 68, 36, 0.56) 0%, rgba(30, 34, 68, 0.78) 58%, rgba(14, 22, 54, 0.88) 100%) !important;
+  backdrop-filter: blur(18px) saturate(150%);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  border: 1px solid rgba(255, 132, 58, 0.58) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 212, 176, 0.34),
+    0 18px 40px -18px rgba(255, 107, 26, 0.28),
+    0 16px 36px -20px rgba(2, 8, 23, 0.85) !important;
+}
+
+/* Dark Mode Signature Aqua-Teal Summary Strip */
+html.dark[data-sz-design="sz-glassed"] .sz-callout-teal {
+  background: linear-gradient(180deg, rgba(24, 126, 138, 0.54) 0%, rgba(13, 44, 92, 0.78) 60%, rgba(8, 24, 64, 0.88) 100%) !important;
+  backdrop-filter: blur(18px) saturate(150%);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  border: 1px solid rgba(56, 216, 200, 0.48) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(190, 250, 244, 0.30),
+    0 18px 38px -20px rgba(20, 184, 166, 0.25) !important;
+}
+
+/* Dark Mode Navigation Glass Shell */
+html.dark[data-sz-design="sz-glassed"] .ds-nav-pattern-glass {
+  background-color: rgba(6, 16, 38, 0.80);
+  backdrop-filter: blur(20px) saturate(165%);
+  -webkit-backdrop-filter: blur(20px) saturate(165%);
+  border-color: rgba(134, 188, 255, 0.20);
+  box-shadow: inset 0 -1px 0 rgba(134, 188, 255, 0.14);
+}
+
+/* Dark Mode Business OS Workspace Frosted Surfaces */
+html.dark[data-sz-design="sz-glassed"] .sz-glassed-workspace header,
+html.dark[data-sz-design="sz-glassed"] .sz-glassed-workspace aside {
+  background-color: rgba(6, 16, 38, 0.82);
+  backdrop-filter: blur(18px) saturate(155%);
+  -webkit-backdrop-filter: blur(18px) saturate(155%);
+  border-color: rgba(134, 188, 255, 0.20);
+}
+
+html.dark[data-sz-design="sz-glassed"] .sz-glassed-workspace main section,
+html.dark[data-sz-design="sz-glassed"] .sz-glassed-workspace main .rounded-xl.border,
+html.dark[data-sz-design="sz-glassed"] .sz-glassed-workspace main .rounded-2xl.border {
+  background: linear-gradient(180deg, rgba(36, 74, 152, 0.44) 0%, rgba(12, 30, 74, 0.72) 100%);
+  border-color: rgba(134, 188, 255, 0.26);
+  backdrop-filter: blur(14px) saturate(145%);
+  -webkit-backdrop-filter: blur(14px) saturate(145%);
+  box-shadow: inset 0 1px 0 rgba(212, 232, 255, 0.16);
+}
+
+/* Light Mode Atmospheric Canvas (Glacier-Ice Azure + Orbital Rings + Soft Teal/Cobalt/Corenge Washes) */
+html.light[data-sz-design="sz-glassed"] body,
+html.light[data-sz-design="sz-glassed"] .ds-landing-root,
+html.light[data-sz-design="sz-glassed"] .sz-glassed-canvas,
+html.light[data-sz-design="sz-glassed"] .sz-glassed-workspace {
+  background-color: #f4f8ff;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1440' height='900' viewBox='0 0 1440 900' fill='none'%3E%3Ccircle cx='1240' cy='110' r='540' stroke='%231D4ED8' stroke-opacity='0.06' stroke-width='1.2'/%3E%3Ccircle cx='1240' cy='110' r='360' stroke='%230D9488' stroke-opacity='0.06' stroke-width='1'/%3E%3Ccircle cx='160' cy='760' r='480' stroke='%231D4ED8' stroke-opacity='0.055' stroke-width='1.2'/%3E%3C/svg%3E"),
+    radial-gradient(ellipse 64% 48% at 90% 8%, rgba(20, 184, 166, 0.14) 0%, transparent 68%),
+    radial-gradient(ellipse 58% 52% at 8% 30%, rgba(37, 99, 235, 0.12) 0%, transparent 70%),
+    radial-gradient(ellipse 46% 42% at 84% 88%, rgba(255, 107, 26, 0.10) 0%, transparent 66%),
+    linear-gradient(155deg, #f7fbff 0%, #ecf4ff 52%, #e2eeff 100%);
+  background-attachment: fixed;
+  background-size: cover, auto, auto, auto, auto;
+}
+
+/* Let default light landing sections, preview strip & footer inherit the glacier-ice orbital canvas */
+html.light[data-sz-design="sz-glassed"] .ds-landing-root .ds-block-root[data-block-custom-colors="false"][data-block-surface="flat"] > section,
+html.light[data-sz-design="sz-glassed"] .ds-landing-root .ds-block-root[data-block-custom-colors="false"][data-block-surface="flat"] .ds-block-inner > section,
+html.light[data-sz-design="sz-glassed"] .ds-landing-root .ds-block-root[data-block-custom-colors="false"][data-block-surface="default"] > section,
+html.light[data-sz-design="sz-glassed"] .ds-landing-root .ds-block-root[data-block-custom-colors="false"][data-block-surface="default"] .ds-block-inner > section,
+html.light[data-sz-design="sz-glassed"] .ds-landing-root .sz-preview-strip,
+html.light[data-sz-design="sz-glassed"] .ds-landing-root footer {
+  background-color: transparent;
+  background-image: none;
+  border-color: rgba(29, 78, 216, 0.14);
+}
+
+/* Light Mode Crisp White-Ice Frosted Glass Surfaces */
+html.light[data-sz-design="sz-glassed"] .ds-block-root[data-block-custom-colors="false"] .ds-block-card,
+html.light[data-sz-design="sz-glassed"] .ds-card-3d,
+html.light[data-sz-design="sz-glassed"] .sz-glass-panel {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.90) 0%, rgba(238, 246, 255, 0.80) 100%);
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  border-color: rgba(37, 99, 235, 0.20);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.96),
+    0 14px 32px -20px rgba(15, 35, 80, 0.20);
+}
+
+html.light[data-sz-design="sz-glassed"] .ds-block-root[data-block-custom-colors="false"] .ds-block-card:hover,
+html.light[data-sz-design="sz-glassed"] .sz-glass-panel:hover {
+  border-color: rgba(37, 99, 235, 0.34);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.98),
+    0 18px 36px -18px rgba(15, 35, 80, 0.26);
+}
+
+html.light[data-sz-design="sz-glassed"] .sz-callout-corenge {
+  background: linear-gradient(180deg, rgba(255, 244, 235, 0.94) 0%, rgba(255, 235, 219, 0.86) 100%) !important;
+  border: 1px solid rgba(255, 107, 26, 0.46) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    0 14px 30px -18px rgba(234, 88, 12, 0.24) !important;
+}
+
+html.light[data-sz-design="sz-glassed"] .sz-callout-teal {
+  background: linear-gradient(180deg, rgba(236, 253, 250, 0.94) 0%, rgba(224, 247, 246, 0.86) 100%) !important;
+  border: 1px solid rgba(20, 184, 166, 0.42) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    0 14px 30px -18px rgba(13, 148, 136, 0.20) !important;
+}
+
+/* Light Mode Navigation Glass Shell */
+html.light[data-sz-design="sz-glassed"] .ds-nav-pattern-glass {
+  background-color: rgba(244, 249, 255, 0.84);
+  backdrop-filter: blur(18px) saturate(150%);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  border-color: rgba(37, 99, 235, 0.16);
+}
+
+/* Light Mode Workspace Glass Surfaces */
+html.light[data-sz-design="sz-glassed"] .sz-glassed-workspace header,
+html.light[data-sz-design="sz-glassed"] .sz-glassed-workspace aside {
+  background-color: rgba(246, 250, 255, 0.84);
+  backdrop-filter: blur(16px) saturate(145%);
+  -webkit-backdrop-filter: blur(16px) saturate(145%);
+  border-color: rgba(37, 99, 235, 0.16);
+}
+
+html.light[data-sz-design="sz-glassed"] .sz-glassed-workspace main section,
+html.light[data-sz-design="sz-glassed"] .sz-glassed-workspace main .rounded-xl.border,
+html.light[data-sz-design="sz-glassed"] .sz-glassed-workspace main .rounded-2xl.border {
+  background-color: rgba(255, 255, 255, 0.82);
+  border-color: rgba(37, 99, 235, 0.18);
+  backdrop-filter: blur(14px) saturate(135%);
+  -webkit-backdrop-filter: blur(14px) saturate(135%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.94);
+}
+
+/* Signature SZ Glassed Persona Utilities: Kickers, 3D Orbs, Tabular Metrics & Cylindrical Bars */
+.sz-kicker {
+  color: #ea580c;
+  letter-spacing: 0.14em;
+}
+html.dark .sz-kicker {
+  color: #ff7a2f;
+}
+
+.sz-metric-corenge {
+  color: #ea580c;
+}
+html.dark .sz-metric-corenge {
+  color: #ff7a2f;
+}
+
+.sz-orb-corenge,
+.sz-glass-orb-amber {
+  background: radial-gradient(circle at 30% 26%, #ffd099 0%, #ff7a2f 44%, #e5520a 76%, #a63205 100%);
+  box-shadow:
+    inset 0 2px 4px rgba(255, 245, 230, 0.55),
+    0 0 20px rgba(255, 107, 26, 0.48),
+    0 6px 14px -4px rgba(4, 12, 30, 0.55);
+}
+
+.sz-orb-teal,
+.sz-glass-orb-teal {
+  background: radial-gradient(circle at 30% 26%, #a7f3e6 0%, #2dd4bf 44%, #0d9488 76%, #0b5d57 100%);
+  box-shadow:
+    inset 0 2px 4px rgba(235, 255, 252, 0.55),
+    0 0 20px rgba(20, 184, 166, 0.45),
+    0 6px 14px -4px rgba(4, 12, 30, 0.52);
+}
+
+.sz-orb-cobalt {
+  background: radial-gradient(circle at 30% 26%, #bfdbfe 0%, #60a5fa 44%, #2563eb 76%, #1e3a8a 100%);
+  box-shadow:
+    inset 0 2px 4px rgba(239, 246, 255, 0.55),
+    0 0 20px rgba(59, 130, 246, 0.45),
+    0 6px 14px -4px rgba(4, 12, 30, 0.52);
+}
+
+.sz-bar-track {
+  background: rgba(15, 35, 78, 0.14);
+  box-shadow: inset 0 2px 5px rgba(4, 12, 30, 0.25);
+  border: 1px solid rgba(37, 99, 235, 0.16);
+}
+html.dark .sz-bar-track {
+  background: rgba(5, 14, 34, 0.85);
+  box-shadow: inset 0 2px 6px rgba(2, 6, 18, 0.85);
+  border: 1px solid rgba(134, 188, 255, 0.16);
+}
+
+.sz-bar-corenge {
+  background: linear-gradient(180deg, #ffba75 0%, #ff7320 46%, #cc4306 100%);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 244, 230, 0.65),
+    0 0 16px rgba(255, 107, 26, 0.48);
+}
+
+.sz-bar-teal {
+  background: linear-gradient(180deg, #99f6e4 0%, #2dd4bf 46%, #0f766e 100%);
+  box-shadow:
+    inset 0 1px 1px rgba(235, 255, 252, 0.65),
+    0 0 14px rgba(45, 212, 191, 0.42);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ds-btn, .ds-card-3d, .ds-block-card, .ds-block-root {
+    transition: none !important;
+    transform: none !important;
+  }
+  .ds-block-root {
+    opacity: 1 !important;
+  }
+}
+
+/* Per-Block Landing Studio Surface Styles, Pattern Overlays & Scoped Overrides */
+.ds-block-root {
+  position: relative;
+}
+
+.ds-block-root[data-block-custom-colors="true"] > section,
+.ds-block-root[data-block-custom-colors="true"] > section[id],
+.ds-block-root[data-block-custom-colors="false"][data-block-brand-bg="custom"] > section,
+.ds-block-root[data-block-custom-colors="false"][data-block-brand-bg="custom"] > section[id] {
+  background-color: var(--block-bg) !important;
+  color: var(--block-text);
+}
+
+.ds-block-root[data-block-surface="gradient"] > section,
+.ds-block-root[data-block-surface="gradient"] > section[id] {
+  background-image: linear-gradient(var(--block-grad-angle, 135deg), var(--block-grad-from, var(--block-bg)), var(--block-grad-to, var(--block-accent))) !important;
+}
+
+.ds-block-root[data-block-surface="glass"] > section,
+.ds-block-root[data-block-surface="glass"] > section[id] {
+  background-color: color-mix(in srgb, var(--block-bg, #0a0a0a) 82%, transparent) !important;
+  backdrop-filter: blur(14px) saturate(140%);
+}
+
+.ds-block-root[data-block-surface="contrast_band"] > section,
+.ds-block-root[data-block-surface="contrast_band"] > section[id] {
+  background-color: var(--block-bg, #09090b) !important;
+  color: var(--block-text, #f8fafc);
+}
+
+.ds-block-root[data-block-surface="elevated"] > section {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), inset 0 -1px 0 rgba(0, 0, 0, 0.14);
+}
+
+.ds-block-root[data-block-surface="framed"] > section {
+  outline: 1px solid color-mix(in srgb, var(--block-accent, #d97706) 35%, transparent);
+  outline-offset: -10px;
+}
+
+.ds-block-root[data-block-custom-colors="true"] h1,
+.ds-block-root[data-block-custom-colors="true"] h2,
+.ds-block-root[data-block-custom-colors="true"] h3,
+.ds-block-root[data-block-custom-colors="true"] h4 {
+  color: var(--block-heading);
+}
+
+.ds-block-root[data-block-custom-colors="true"] p {
+  color: var(--block-muted);
+}
+
+.ds-block-root[data-block-custom-colors="true"] .ds-block-card {
+  background-color: var(--block-surface) !important;
+  color: var(--block-text);
+}
+
+.ds-block-root .ds-block-card {
+  border-radius: var(--block-card-radius, var(--ds-card-radius, 14px)) !important;
+  border-style: var(--block-border-style, solid) !important;
+  border-width: var(--block-border-width, 1px) !important;
+}
+
+.ds-block-root .ds-block-heading-override {
+  font-family: var(--block-heading-font, inherit) !important;
+}
+
+/* Per-Block Background Patterns */
+.ds-block-pattern-layer {
+  opacity: calc(var(--block-pattern-opacity, 14) / 100);
+}
+
+.ds-block-pattern-swatch {
+  opacity: max(0.32, calc(var(--block-pattern-opacity, 18) / 100 * 2.2));
+}
+
+.ds-block-pattern-dots {
+  background-image: radial-gradient(color-mix(in srgb, var(--block-accent, #d97706) 55%, currentColor 45%) 1.25px, transparent 1.25px);
+  background-size: 18px 18px;
+}
+
+.ds-block-pattern-grid {
+  background-image:
+    linear-gradient(to right, color-mix(in srgb, var(--block-accent, #d97706) 45%, currentColor 55%) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--block-accent, #d97706) 45%, currentColor 55%) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+.ds-block-pattern-diagonal {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    color-mix(in srgb, var(--block-accent, #d97706) 38%, currentColor 62%),
+    color-mix(in srgb, var(--block-accent, #d97706) 38%, currentColor 62%) 1px,
+    transparent 1px,
+    transparent 12px
+  );
+}
+
+.ds-block-pattern-mesh {
+  background-image:
+    radial-gradient(at 15% 20%, color-mix(in srgb, var(--block-accent, #d97706) 65%, transparent) 0px, transparent 52%),
+    radial-gradient(at 85% 80%, color-mix(in srgb, var(--block-grad-to, #38bdf8) 55%, transparent) 0px, transparent 52%);
+}
+
+.ds-block-pattern-rings {
+  background-image:
+    repeating-radial-gradient(
+      circle at 50% 35%,
+      transparent 0,
+      transparent 28px,
+      color-mix(in srgb, var(--block-accent, #d97706) 40%, currentColor 60%) 29px,
+      transparent 30px
+    );
+}
+
+/* Per-Block Internal Layout & Child Alignment Propagation */
+.ds-block-inner {
+  text-align: var(--block-child-align, left);
+}
+
+.ds-block-root[data-block-layout="centered"] .ds-block-inner,
+.ds-block-root[data-block-child-align="center"] .ds-block-inner {
+  text-align: center;
+}
+
+.ds-block-root[data-block-layout="centered"] .ds-block-inner > section > div,
+.ds-block-root[data-block-child-align="center"] .ds-block-inner > section > div {
+  margin-inline: auto;
+}
+
+.ds-block-root[data-block-layout="centered"] .ds-block-inner > section > div > div:first-child,
+.ds-block-root[data-block-child-align="center"] .ds-block-inner > section > div > div:first-child {
+  text-align: center;
+  margin-inline: auto;
+  align-items: center;
+}
+
+.ds-block-root[data-block-child-align="right"] .ds-block-inner {
+  text-align: right;
+}
+
+.ds-block-root[data-block-child-align="right"] .ds-block-inner > section > div > div:first-child {
+  text-align: right;
+  margin-left: auto;
+  align-items: flex-end;
+}
+
+.ds-block-root[data-block-layout="bento"] .ds-block-inner .grid {
+  grid-auto-flow: var(--block-grid-auto-flow, dense);
+}
+
+.ds-block-root[data-block-layout="split"] .ds-block-inner .grid,
+.ds-block-root[data-block-layout="asymmetric"] .ds-block-inner .grid {
+  align-items: start;
+}
+
+.ds-block-root[data-block-layout="grid"] .ds-block-inner .grid {
+  grid-auto-flow: row;
+  align-items: stretch;
+}
+
+.font-serif-luxury {
+  font-family: var(--font-serif);
+}
+
+.font-cormorant {
+  font-family: var(--font-cormorant);
+}
+
+.font-cinzel {
+  font-family: var(--font-cinzel);
+}
+
+.font-sans-modern {
+  font-family: var(--font-sans);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Custom subtle scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(150, 150, 150, 0.2);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(150, 150, 150, 0.4);
+}
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  #qr-collateral-print-card,
+  #qr-collateral-print-card * {
+    visibility: visible;
+  }
+  #qr-collateral-print-card {
+    position: fixed;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: 420px;
+    box-shadow: none !important;
+  }
+  .drm-protected-reader,
+  .drm-protected-reader * {
+    display: none !important;
+    visibility: hidden !important;
+  }
+  .drm-print-blocked-notice {
+    display: block !important;
+    visibility: visible !important;
+    position: fixed;
+    inset: 20%;
+    text-align: center;
+    font-family: monospace;
+    font-size: 18px;
+    font-weight: bold;
+    color: #000 !important;
+  }
+}
+
+/* Compositor-only subtle shimmer & non-blocking live-panel hydration veil for Business OS, HR/HCM & Payroll */
+@keyframes workspace-shimmer-sweep {
+  0% {
+    transform: translate3d(-100%, 0, 0);
+  }
+  100% {
+    transform: translate3d(100%, 0, 0);
+  }
+}
+
+@keyframes workspace-bar-sweep {
+  0% {
+    transform: translate3d(-100%, 0, 0);
+  }
+  100% {
+    transform: translate3d(250%, 0, 0);
+  }
+}
+
+.workspace-shimmer {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.workspace-shimmer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: translate3d(-100%, 0, 0);
+  background-image: linear-gradient(
+    105deg,
+    rgba(255, 255, 255, 0) 20%,
+    rgba(255, 255, 255, 0.48) 50%,
+    rgba(255, 255, 255, 0) 80%
+  );
+  pointer-events: none;
+  will-change: transform;
+}
+
+.dark .workspace-shimmer::after {
+  background-image: linear-gradient(
+    105deg,
+    rgba(148, 163, 184, 0) 20%,
+    rgba(148, 163, 184, 0.11) 50%,
+    rgba(148, 163, 184, 0) 80%
+  );
+}
+
+/* Non-blocking subtle sheen veil for already-rendered HR/HCM and Payroll workspace panels during live revalidation */
+.workspace-shimmer-surface {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.workspace-shimmer-surface::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  transform: translate3d(-100%, 0, 0);
+  background-image: linear-gradient(
+    105deg,
+    rgba(255, 255, 255, 0) 25%,
+    rgba(255, 255, 255, 0.28) 50%,
+    rgba(255, 255, 255, 0) 75%
+  );
+  pointer-events: none;
+  will-change: transform;
+}
+
+.dark .workspace-shimmer-surface::after {
+  background-image: linear-gradient(
+    105deg,
+    rgba(148, 163, 184, 0) 25%,
+    rgba(148, 163, 184, 0.07) 50%,
+    rgba(148, 163, 184, 0) 75%
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .workspace-shimmer-surface::after {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .workspace-shimmer::after {
+    animation: workspace-shimmer-sweep 1.85s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  }
+
+  .workspace-shimmer-surface::after {
+    animation: workspace-shimmer-sweep 2.1s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  }
+
+  .workspace-bar-sweep {
+    animation: workspace-bar-sweep 1.45s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    will-change: transform;
+  }
+}
+
+
+

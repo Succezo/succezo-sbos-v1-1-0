@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en" class="dark" data-sz-design="sz-glassed" data-ds-design-name="SZ Glassed">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Succezo Business OS — Solo Founder, Accounting, CRM &amp; Omnichannel Platform</title>
+    <meta name="description" content="Multi-tenant &amp; self-hostable Business Operating System with double-entry accounting, GST compliance, CRM 360, POS/inventory, LMS, workflows, and hybrid AI." />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('succezo_theme_mode_v1') || localStorage.getItem('sest_theme_mode_v1');
+          var root = document.documentElement;
+          if (saved === 'light') {
+            root.classList.remove('dark');
+            root.classList.add('light');
+            root.style.colorScheme = 'light';
+          } else {
+            root.classList.remove('light');
+            root.classList.add('dark');
+            root.style.colorScheme = 'dark';
+          }
+          if ('caches' in window) {
+            caches.keys().then(function (keys) {
+              keys.forEach(function (k) {
+                if (k.indexOf('-v1') !== -1 || k.indexOf('-v2') !== -1) {
+                  caches.delete(k);
+                }
+              });
+            });
+          }
+        } catch (e) {}
+      })();
+    </script>
+    
+    <!-- PWA Manifest & Icons -->
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="theme-color" content="#040C1E" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+
+    <!-- Robots & Open Graph Protocol -->
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+    <meta property="og:site_name" content="Succezo Business OS" />
+    <meta property="og:title" content="Succezo Business OS — Solo Founder, Accounting, CRM &amp; Omnichannel Platform" />
+    <meta property="og:description" content="Multi-tenant &amp; self-hostable Business Operating System with double-entry accounting, GST compliance, CRM 360, POS/inventory, LMS, workflows, and hybrid AI." />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="/pwa-512x512.png" />
+    <meta property="og:image:width" content="512" />
+    <meta property="og:image:height" content="512" />
+    <meta property="og:image:alt" content="Succezo Business OS Platform" />
+    <meta property="og:locale" content="en_IN" />
+
+    <!-- Twitter / X Cards -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Succezo Business OS — Complete Business Operating System" />
+    <meta name="twitter:description" content="India-first Business Operating System with double-entry accounting, CRM 360, GST invoicing, POS, LMS, workflows, and hybrid AI." />
+    <meta name="twitter:image" content="/pwa-512x512.png" />
+
+    <!-- Performance & Preconnect -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="dns-prefetch" href="https://images.unsplash.com" />
+
+    <!-- Structured Data (JSON-LD Graph) -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "SoftwareApplication",
+          "name": "Succezo Business OS",
+          "applicationCategory": "BusinessApplication",
+          "operatingSystem": "Web",
+          "description": "Founder-first double-entry accounting, CRM, GST invoicing, statutory compliance, contracts, and visual commerce operating system."
+        },
+        {
+          "@type": "FAQPage",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "What currency is default for Succezo Business OS settlements?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Default pricing and accounting settlements are benchmarked in Indian Rupees (Rs. / INR), with multi-currency support for CHF, USD, EUR, and GBP."
+              }
+            }
+          ]
+        }
+      ]
+    }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=DM+Sans:ital,opsz,wght@0,9..40,300..800;1,9..40,300..800&family=JetBrains+Mono:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+Tamil:wght@400;500;600;700&family=Outfit:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:ital,wght@0,400..800;1,400..800&display=swap" rel="stylesheet">
+  </head>
+  <body class="bg-[#f4f8ff] text-slate-950 dark:bg-[#040C1E] dark:text-slate-100 antialiased selection:bg-orange-500/25 selection:text-orange-950 dark:selection:text-orange-100">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

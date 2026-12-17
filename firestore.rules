@@ -1,0 +1,488 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net: Default-deny all paths
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper functions
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isVerifiedUser() && request.auth.uid == userId;
+    }
+
+    function hasValidTenantId(data) {
+      return !('tenantId' in data) || (
+        data.tenantId is string && data.tenantId.size() > 0 && data.tenantId.size() <= 64
+      );
+    }
+
+    // Role checks (require verified email)
+    function isSuperadmin() {
+      return isVerifiedUser() && (
+        request.auth.token.get('role', '') == 'superadmin' ||
+        (exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+         get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'superadmin')
+      );
+    }
+
+    function isAdmin() {
+      return isSuperadmin() || (
+        isVerifiedUser() &&
+        exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin'
+      );
+    }
+
+    function isStaff() {
+      return isAdmin() || (
+        isVerifiedUser() &&
+        exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'staff'
+      );
+    }
+
+    function isAgency() {
+      return isAdmin() || (
+        isVerifiedUser() &&
+        exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'agency'
+      );
+    }
+
+    // Validation helper for User
+    function isValidUser(data) {
+      return data.keys().hasAll(['uid', 'email', 'role']) &&
+             data.keys().hasOnly(['uid', 'email', 'displayName', 'photoURL', 'role', 'agencyName', 'assignedStaffId', 'createdAt', 'activeTenantId']) &&
+             data.uid is string && data.uid.size() <= 128 &&
+             data.email is string && data.email.size() <= 150 &&
+             data.role in ['superadmin', 'admin', 'agency', 'staff', 'client'];
+    }
+
+    // Validation helper for Product
+    function isValidProduct(data) {
+      return data.keys().hasAll(['title', 'price', 'category', 'sku']) &&
+             data.title is string && data.title.size() <= 150 &&
+             data.price is number && data.price >= 0 &&
+             data.category is string && data.category.size() > 0 && data.category.size() <= 60 &&
+             data.sku is string && data.sku.size() <= 60;
+    }
+
+    // Validation helper for Order
+    function isValidOrder(data) {
+      return data.keys().hasAll(['orderNumber', 'clientEmail', 'total', 'status', 'createdAt']) &&
+             data.keys().hasOnly(['id', 'orderNumber', 'clientEmail', 'clientName', 'items', 'total', 'formattedTotal', 'status', 'paymentMethod', 'shippingAddress', 'shippingPincode', 'trackingNumber', 'carrier', 'awbNumber', 'createdAt', 'assignedStaffId', 'agencyAttribution', 'tenantId']) &&
+             data.orderNumber is string && data.orderNumber.size() <= 60 &&
+             data.clientEmail is string && data.clientEmail.size() > 3 && data.clientEmail.size() <= 150 &&
+             data.total is number && data.total >= 0 && data.total <= 1000000000 &&
+             data.status in ['pending', 'paid', 'processing', 'shipped', 'fulfilled', 'cancelled', 'refunded'] &&
+             hasValidTenantId(data);
+    }
+
+    // Validation helper for SiteConfig
+    function isValidSiteConfig(data) {
+      return data.keys().hasAll(['templateId', 'brandName', 'headline']) &&
+             data.templateId is string && data.templateId.size() <= 50 &&
+             data.brandName is string && data.brandName.size() <= 100 &&
+             data.headline is string && data.headline.size() <= 250;
+    }
+
+    // Validation helper for Inquiry
+    function isValidInquiry(data) {
+      return data.keys().hasAll(['name', 'email', 'createdAt']) &&
+             data.keys().hasOnly(['name', 'email', 'company', 'interest', 'budget', 'message', 'templateId', 'status', 'assignedStaffId', 'createdAt', 'tenantId']) &&
+             data.name is string && data.name.size() > 0 && data.name.size() <= 120 &&
+             data.email is string && data.email.size() > 3 && data.email.size() <= 150 &&
+             (!('company' in data) || (data.company is string && data.company.size() <= 120)) &&
+             (!('interest' in data) || (data.interest is string && data.interest.size() <= 150)) &&
+             (!('budget' in data) || (data.budget is string && data.budget.size() <= 80)) &&
+             (!('message' in data) || (data.message is string && data.message.size() <= 2000)) &&
+             (!('templateId' in data) || (data.templateId is string && data.templateId.size() <= 50)) &&
+             (!('status' in data) || data.status in ['new', 'contacted', 'closed']) &&
+             hasValidTenantId(data);
+    }
+
+    // Growth Studio Validation Helpers
+    function isValidGbpLocation(data) {
+      return data.keys().hasAll(['id', 'businessName', 'primaryCategory', 'verificationStatus']) &&
+             data.id is string && data.id.size() <= 128 &&
+             data.businessName is string && data.businessName.size() > 0 && data.businessName.size() <= 200 &&
+             data.primaryCategory is string && data.primaryCategory.size() <= 150 &&
+             data.verificationStatus in ['verified', 'pending_pin', 'postcard_requested', 'unverified'];
+    }
+
+    function isValidGbpReview(data) {
+      return data.keys().hasAll(['id', 'locationId', 'reviewerName', 'starRating', 'replyStatus']) &&
+             data.id is string && data.id.size() <= 128 &&
+             data.locationId is string && data.locationId.size() <= 128 &&
+             data.reviewerName is string && data.reviewerName.size() <= 120 &&
+             data.starRating is number && data.starRating >= 1 && data.starRating <= 5 &&
+             data.replyStatus in ['pending', 'queued_approval', 'auto_replied', 'manual_replied'];
+    }
+
+    function isValidGrowthSocialPost(data) {
+      return data.keys().hasAll(['id', 'title', 'format', 'status']) &&
+             data.id is string && data.id.size() <= 128 &&
+             data.title is string && data.title.size() <= 200 &&
+             data.format in ['feed_post', 'reel_short', 'carousel', 'story', 'thread', 'video'] &&
+             data.status in ['published', 'scheduled', 'draft'];
+    }
+
+    function isValidKeywordRule(data) {
+      return data.keys().hasAll(['id', 'name', 'matchMode', 'actionMode']) &&
+             data.id is string && data.id.size() <= 128 &&
+             data.name is string && data.name.size() <= 200 &&
+             data.matchMode in ['contains', 'exact', 'regex'] &&
+             data.actionMode in ['auto_send', 'approval_queue'];
+    }
+
+    function isValidSocialInboxThread(data) {
+      return data.keys().hasAll(['id', 'platform', 'surface', 'status']) &&
+             data.id is string && data.id.size() <= 128 &&
+             data.platform in ['facebook', 'instagram', 'twitter', 'linkedin', 'youtube'] &&
+             data.surface in ['post_comment', 'reel_comment', 'youtube_short', 'direct_message'] &&
+             data.status in ['unread', 'auto_replied', 'queued_approval', 'resolved'];
+    }
+
+    function isValidGrowthChannel(data) {
+      return data.keys().hasAll(['id', 'displayName', 'connected']) &&
+             data.id is string && data.id.size() <= 64 &&
+             data.displayName is string && data.displayName.size() <= 120 &&
+             data.connected is bool;
+    }
+
+    // Succezo Business OS Validation Helpers
+    function isValidTenantProfile(data) {
+      return data.keys().hasAll(['id', 'tenantId', 'businessName', 'entityType', 'operatingMode']) &&
+             data.tenantId is string && data.tenantId.size() > 0 && data.tenantId.size() <= 64 &&
+             data.businessName is string && data.businessName.size() > 0 && data.businessName.size() <= 160 &&
+             data.entityType in ['sole_proprietorship', 'opc', 'llp', 'pvt_ltd', 'partnership', 'freelancer', 'trust_ngo', 'huf', 'corporation', 'other'] &&
+             data.operatingMode in ['solo', 'team'];
+    }
+
+    function isValidLedgerAccount(data) {
+      return data.keys().hasAll(['id', 'tenantId', 'code', 'name', 'type', 'normalBalance']) &&
+             hasValidTenantId(data) &&
+             data.code is string && data.code.size() > 0 && data.code.size() <= 32 &&
+             data.name is string && data.name.size() > 0 && data.name.size() <= 120 &&
+             data.type in ['asset', 'liability', 'equity', 'income', 'expense'] &&
+             data.normalBalance in ['debit', 'credit'];
+    }
+
+    function isValidJournalEntry(data) {
+      return data.keys().hasAll(['id', 'tenantId', 'entryNumber', 'entryDate', 'status', 'lines', 'totalDebit', 'totalCredit']) &&
+             hasValidTenantId(data) &&
+             data.status in ['posted', 'reversed'] &&
+             data.lines is list && data.lines.size() >= 2 &&
+             data.totalDebit is number && data.totalCredit is number &&
+             data.totalDebit > 0 && data.totalDebit == data.totalCredit;
+    }
+
+    function isValidExpenseRecord(data) {
+      return data.keys().hasAll(['id', 'tenantId', 'expenseNumber', 'vendorName', 'totalINR', 'status']) &&
+             hasValidTenantId(data) &&
+             data.totalINR is number && data.totalINR >= 0 &&
+             data.status in ['recorded', 'reimbursed', 'voided'];
+    }
+
+    function isValidBankTx(data) {
+      return data.keys().hasAll(['id', 'tenantId', 'date', 'amountINR', 'direction', 'matchedStatus']) &&
+             hasValidTenantId(data) &&
+             data.amountINR is number && data.amountINR >= 0 &&
+             data.direction in ['credit', 'debit'] &&
+             data.matchedStatus in ['unmatched', 'matched', 'ignored'];
+    }
+
+    function isValidProposalContract(data) {
+      return data.keys().hasAll(['id', 'tenantId', 'docNumber', 'docType', 'title', 'status']) &&
+             hasValidTenantId(data) &&
+             data.docType in ['proposal', 'quotation', 'sow', 'nda', 'retainer_agreement'] &&
+             data.status in ['draft', 'sent', 'viewed', 'accepted', 'signed', 'declined', 'expired'];
+    }
+
+    function isValidRetainerSchedule(data) {
+      return data.keys().hasAll(['id', 'tenantId', 'title', 'amountINR', 'frequency', 'status']) &&
+             hasValidTenantId(data) &&
+             data.amountINR is number && data.amountINR >= 0 &&
+             data.frequency in ['monthly', 'quarterly', 'annual'] &&
+             data.status in ['active', 'paused', 'ended'];
+    }
+
+    function isValidComplianceItem(data) {
+      return data.keys().hasAll(['id', 'tenantId', 'title', 'dueDate', 'status']) &&
+             hasValidTenantId(data) &&
+             data.status in ['upcoming', 'in_progress', 'filed', 'overdue'];
+    }
+
+    function isValidFounderNote(data) {
+      return data.keys().hasAll(['id', 'tenantId', 'kind', 'title', 'status']) &&
+             hasValidTenantId(data) &&
+             data.kind in ['priority', 'decision', 'meeting_note', 'weekly_target'] &&
+             data.status in ['open', 'done'];
+    }
+
+    function isValidRagFeedback(data) {
+      return data.keys().hasAll(['id', 'tenantId', 'query', 'answerText', 'sourceDocumentTitle', 'confidenceScore', 'vote', 'engineUsed', 'createdAt']) &&
+             data.keys().hasOnly(['id', 'tenantId', 'responseId', 'ticketId', 'ticketSubject', 'query', 'answerText', 'sourceDocumentTitle', 'confidenceScore', 'vote', 'comment', 'citations', 'engineUsed', 'createdByUid', 'createdByEmail', 'createdAt']) &&
+             data.id is string && data.id.size() > 0 && data.id.size() <= 128 &&
+             data.tenantId is string && data.tenantId.size() > 0 && data.tenantId.size() <= 64 &&
+             data.query is string && data.query.size() > 0 && data.query.size() <= 500 &&
+             data.answerText is string && data.answerText.size() > 0 && data.answerText.size() <= 4000 &&
+             data.sourceDocumentTitle is string && data.sourceDocumentTitle.size() > 0 && data.sourceDocumentTitle.size() <= 200 &&
+             data.confidenceScore is number && data.confidenceScore >= 0 && data.confidenceScore <= 100 &&
+             data.vote in ['up', 'down'] &&
+             data.engineUsed in ['pgvector', 'sql_fts'] &&
+             data.createdAt is string && data.createdAt.size() > 0 && data.createdAt.size() <= 64 &&
+             (!('responseId' in data) || (data.responseId is string && data.responseId.size() <= 128)) &&
+             (!('ticketId' in data) || (data.ticketId is string && data.ticketId.size() <= 128)) &&
+             (!('ticketSubject' in data) || (data.ticketSubject is string && data.ticketSubject.size() <= 240)) &&
+             (!('comment' in data) || (data.comment is string && data.comment.size() <= 500)) &&
+             (!('citations' in data) || (data.citations is list && data.citations.size() <= 10)) &&
+             (!('createdByUid' in data) || (data.createdByUid is string && data.createdByUid == request.auth.uid)) &&
+             (!('createdByEmail' in data) || (data.createdByEmail is string && data.createdByEmail.size() <= 150));
+    }
+
+    // 1. Users collection with strict RBAC & anti-escalation guards
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isStaff());
+      allow list: if isAdmin();
+      allow create: if isValidId(userId) && isValidUser(incoming()) && (
+        isSuperadmin() ||
+        (isOwner(userId) && incoming().uid == userId && incoming().role == 'client')
+      );
+      allow update: if isValidId(userId) && isValidUser(incoming()) &&
+        incoming().uid == existing().uid && (
+        isSuperadmin() || (
+          isOwner(userId) &&
+          incoming().role == existing().role &&
+          incoming().email == existing().email &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'photoURL', 'activeTenantId'])
+        ) || (
+          isAdmin() &&
+          existing().role != 'superadmin' &&
+          incoming().role in ['client', 'staff', 'agency', 'admin']
+        )
+      );
+      allow delete: if isValidId(userId) && isSuperadmin();
+    }
+
+    // 2. Products collection (Publicly readable catalog, admin editable)
+    match /products/{productId} {
+      allow get: if isValidId(productId);
+      allow list: if true;
+      allow create, update: if isValidId(productId) && isAdmin() && isValidProduct(incoming());
+      allow delete: if isValidId(productId) && isAdmin();
+    }
+
+    // 3. Orders collection (Authenticated customer create or staff; strict own-email/staff read)
+    match /orders/{orderId} {
+      allow create: if isValidId(orderId) && isValidOrder(incoming()) && (
+        isStaff() || (isVerifiedUser() && incoming().clientEmail == request.auth.token.email && incoming().status == 'pending')
+      );
+      allow get, list: if isStaff() ||
+        (isVerifiedUser() && resource.data.clientEmail == request.auth.token.email) ||
+        (isAgency() && resource.data.agencyAttribution == request.auth.token.email);
+      allow update: if isValidId(orderId) && isStaff() && isValidOrder(incoming()) &&
+        incoming().orderNumber == existing().orderNumber;
+      allow delete: if isValidId(orderId) && isSuperadmin();
+    }
+
+    // 4. Site Configurations (Publicly readable templates, admin editable)
+    match /site_configs/{templateId} {
+      allow get: if isValidId(templateId);
+      allow list: if true;
+      allow create, update: if isValidId(templateId) && isAdmin() && isValidSiteConfig(incoming());
+      allow delete: if isValidId(templateId) && isAdmin();
+    }
+
+    // 5. Inbound Inquiries & Client Leads
+    match /inquiries/{inquiryId} {
+      allow create: if isValidId(inquiryId) && isValidInquiry(incoming()) &&
+        (!('status' in incoming()) || incoming().status == 'new');
+      allow get, list: if isStaff();
+      allow update: if isValidId(inquiryId) && isStaff() && isValidInquiry(incoming());
+      allow delete: if isValidId(inquiryId) && isAdmin();
+    }
+
+    // 6. Appointments & Private Bookings
+    match /appointments/{appointmentId} {
+      allow create: if isValidId(appointmentId) && hasValidTenantId(incoming()) && (
+        isStaff() || (isVerifiedUser() && incoming().customerEmail == request.auth.token.email)
+      );
+      allow get, list: if isStaff() || (isVerifiedUser() && resource.data.customerEmail == request.auth.token.email);
+      allow update: if isValidId(appointmentId) && isStaff() && hasValidTenantId(incoming());
+      allow delete: if isValidId(appointmentId) && isAdmin();
+    }
+
+    // 7. Projects & Agile Work Orders
+    match /tasks/{taskId} {
+      allow get, list: if isStaff();
+      allow create, update: if isValidId(taskId) && isStaff() && hasValidTenantId(incoming());
+      allow delete: if isValidId(taskId) && isAdmin();
+    }
+
+    // 8. Customer Support Helpdesk Tickets
+    match /support_tickets/{ticketId} {
+      allow create: if isValidId(ticketId) && hasValidTenantId(incoming()) && (
+        isStaff() || (isVerifiedUser() && incoming().customerEmail == request.auth.token.email)
+      );
+      allow get, list: if isStaff() || (isVerifiedUser() && resource.data.customerEmail == request.auth.token.email);
+      allow update: if isValidId(ticketId) && (
+        isStaff() || (
+          isVerifiedUser() &&
+          resource.data.customerEmail == request.auth.token.email &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['messages', 'status']) &&
+          (!('status' in incoming().diff(existing()).affectedKeys()) || incoming().status in ['open', 'resolved', 'closed'])
+        )
+      );
+      allow delete: if isValidId(ticketId) && isAdmin();
+    }
+
+    // 9-14. Growth Studio Collections (Staff & Admin)
+    match /gbp_locations/{locationId} {
+      allow get, list: if isStaff();
+      allow create, update: if isValidId(locationId) && isStaff() && isValidGbpLocation(incoming());
+      allow delete: if isValidId(locationId) && isAdmin();
+    }
+
+    match /gbp_reviews/{reviewId} {
+      allow get, list: if isStaff();
+      allow create, update: if isValidId(reviewId) && isStaff() && isValidGbpReview(incoming());
+      allow delete: if isValidId(reviewId) && isAdmin();
+    }
+
+    match /growth_social_posts/{postId} {
+      allow get, list: if isStaff();
+      allow create, update: if isValidId(postId) && isStaff() && isValidGrowthSocialPost(incoming());
+      allow delete: if isValidId(postId) && isAdmin();
+    }
+
+    match /keyword_rules/{ruleId} {
+      allow get, list: if isStaff();
+      allow create, update: if isValidId(ruleId) && isStaff() && isValidKeywordRule(incoming());
+      allow delete: if isValidId(ruleId) && isAdmin();
+    }
+
+    match /social_inbox/{threadId} {
+      allow get, list: if isStaff();
+      allow create, update: if isValidId(threadId) && isStaff() && isValidSocialInboxThread(incoming());
+      allow delete: if isValidId(threadId) && isAdmin();
+    }
+
+    match /growth_channels/{channelId} {
+      allow get, list: if isStaff();
+      allow create, update: if isValidId(channelId) && isAdmin() && isValidGrowthChannel(incoming());
+      allow delete: if isValidId(channelId) && isSuperadmin();
+    }
+
+    // 15. Tenant Business Profile & Solo/Team Mode Configuration
+    match /tenants/{tenantId} {
+      allow get, list: if isStaff();
+      allow create, update: if isValidId(tenantId) && isAdmin() && isValidTenantProfile(incoming());
+      allow delete: if isValidId(tenantId) && isSuperadmin();
+    }
+
+    // 16. Double-Entry Chart of Accounts
+    match /ledger_accounts/{accountId} {
+      allow get, list: if isStaff();
+      allow create, update: if isValidId(accountId) && isAdmin() && isValidLedgerAccount(incoming());
+      allow delete: if isValidId(accountId) && isAdmin() && !existing().isSystem;
+    }
+
+    // 17. Immutable Double-Entry Journal Entries (Reversal only, no edits to amounts)
+    match /ledger_entries/{entryId} {
+      allow get, list: if isStaff();
+      allow create: if isValidId(entryId) && isStaff() && isValidJournalEntry(incoming()) && incoming().status == 'posted';
+      allow update: if isValidId(entryId) && isAdmin() &&
+        existing().status == 'posted' &&
+        incoming().status == 'reversed' &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['status', 'reversedEntryId']);
+      allow delete: if false;
+    }
+
+    // 18. Expenses & GST Input Tax Credit
+    match /expenses/{expenseId} {
+      allow get, list: if isStaff();
+      allow create, update: if isValidId(expenseId) && isStaff() && isValidExpenseRecord(incoming());
+      allow delete: if isValidId(expenseId) && isAdmin();
+    }
+
+    // 19. Bank Statement Reconciliation Transactions
+    match /bank_transactions/{txId} {
+      allow get, list: if isStaff();
+      allow create, update: if isValidId(txId) && isStaff() && isValidBankTx(incoming());
+      allow delete: if isValidId(txId) && isAdmin();
+    }
+
+    // 20. Proposals, Quotations, SOWs & Contracts
+    match /proposals_contracts/{docId} {
+      allow get, list: if isStaff() || (isVerifiedUser() && resource.data.clientEmail == request.auth.token.email);
+      allow create, update: if isValidId(docId) && isStaff() && isValidProposalContract(incoming());
+      allow delete: if isValidId(docId) && isAdmin();
+    }
+
+    // 21. Retainer Schedules
+    match /retainer_schedules/{retainerId} {
+      allow get, list: if isStaff() || (isVerifiedUser() && resource.data.clientEmail == request.auth.token.email);
+      allow create, update: if isValidId(retainerId) && isStaff() && isValidRetainerSchedule(incoming());
+      allow delete: if isValidId(retainerId) && isAdmin();
+    }
+
+    // 22. Statutory Compliance & Renewal Calendar
+    match /compliance_items/{itemId} {
+      allow get, list: if isStaff();
+      allow create, update: if isValidId(itemId) && isStaff() && isValidComplianceItem(incoming());
+      allow delete: if isValidId(itemId) && isAdmin();
+    }
+
+    // 23. Solo Founder Cockpit Notes & Decisions
+    match /founder_notes/{noteId} {
+      allow get, list: if isStaff();
+      allow create, update: if isValidId(noteId) && isStaff() && isValidFounderNote(incoming());
+      allow delete: if isValidId(noteId) && isStaff();
+    }
+
+    // 24. CRM 360 Customer Records, Pipeline Stages & Timeline Notes
+    match /customers/{customerId} {
+      allow get, list: if isStaff() || (isVerifiedUser() && resource.data.email == request.auth.token.email);
+      allow create, update: if isValidId(customerId) && isStaff() && hasValidTenantId(incoming()) &&
+        incoming().keys().hasAll(['id', 'name', 'email', 'stage']);
+      allow delete: if isValidId(customerId) && isAdmin();
+    }
+
+    // 25. Editorial Blog & Monograph Posts
+    match /blog_posts/{postId} {
+      allow get, list: if true;
+      allow create, update, delete: if isValidId(postId) && isStaff();
+    }
+
+    // 26. Support Desk RAG Response Feedback (Fine-Tuning Telemetry)
+    match /rag_feedback/{feedbackId} {
+      allow get, list: if isStaff();
+      allow create: if isValidId(feedbackId) && isStaff() && isValidRagFeedback(incoming()) && incoming().id == feedbackId;
+      allow update: if false;
+      allow delete: if isValidId(feedbackId) && isAdmin();
+    }
+  }
+}

@@ -1,0 +1,10 @@
+# Known Limitations & Deployment Dependencies — Succezo Business OS
+
+> The [1.1 release reference](RELEASE_REFERENCE.md) governs current stack versions, supported deployment and readiness.
+
+1. **External Connector Credentials**: Live settlement, messaging, and statutory filing integrations — Stripe (`STRIPE_*`), Razorpay (`RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`), Cashfree/PayU, Meta/WhatsApp Cloud API (`WHATSAPP_*`), Google Workspace OAuth (`GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET`), Courier AWB APIs (Shiprocket/Delhivery/Blue Dart), TRAI DLT SMS, and GST IRP/GSP E-Invoicing — honestly report `not_configured` or `sandbox_mode` until live credentials are supplied via server environment variables.
+2. **Local Hardware Bridges**: LAN biometric attendance devices (`BIOMETRIC_BRIDGE_URL`) and ONVIF/RTSP CCTV cameras (`CCTV_GATEWAY_URL`) require an on-premise LAN relay agent to push events into cloud deployments.
+3. **Direct USB ESC/POS Thermal Printing**: Web browser deployments print 80mm thermal receipts through browser print CSS (`@media print`); raw ESC/POS USB byte streaming requires native desktop/WebUSB permissions.
+4. **Scheduled Languages Localization Status**: English (`en`) and Tamil (`ta`) have `100%` human-verified dictionary coverage; the remaining 21 Indian Scheduled Languages in `SCHEDULED_LANGUAGES_REGISTRY` have script and RTL direction metadata (`ur`, `ks`, `sd`) ready with clean English fallback until regional dictionaries are populated.
+5. **Cloud SQL / Postgres Connectivity in Sandbox**: Inside the ephemeral AI Studio preview without an external PostgreSQL socket, `DB_PROVIDER=hybrid` persists durably via atomic WAL (`.data/succezo-store.json`); set `SQL_HOST`/`SQL_USER`/`SQL_PASSWORD`/`SQL_DB_NAME` when deploying with PostgreSQL 16.
+6. **Optional Luxury / Horology Showcase Pack**: Legacy sample showcases remain strictly isolated inside the optional `horology` / `couture` templates (`src/data/defaultTemplates.ts` and `src/components/ThreeStage.tsx`) and never appear in the default Succezo Business OS storefront, CRM, SEO, or ERP datasets.

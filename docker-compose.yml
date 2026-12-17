@@ -1,0 +1,46 @@
+services:
+  business-os:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${PORT:-3000}:3000"
+    env_file:
+      - "${SUCCEZO_ENV_FILE:-.env}"
+    environment:
+      NODE_ENV: production
+      HOST: 0.0.0.0
+      PORT: "3000"
+      DB_PROVIDER: hybrid
+      TRUSTED_PROXY_CIDRS: "${TRUSTED_PROXY_CIDRS:-}"
+      SUCCEZO_WAL_PATH: /app/.data/succezo-store.json
+      TOKEN_ENCRYPTION_KEY: "${TOKEN_ENCRYPTION_KEY:?Set TOKEN_ENCRYPTION_KEY in .env}"
+    volumes:
+      - succezo_wal_data:/app/.data
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/ready').then(r=>{if(!r.ok)process.exitCode=1}).catch(()=>{process.exitCode=1})"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  caddy:
+    image: caddy:2.11.9-alpine
+    profiles: ["tls-proxy", "vps-full"]
+    restart: unless-stopped
+    environment:
+      APP_DOMAIN: "${APP_DOMAIN:-:80}"
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./deploy/caddy/waf-rules.caddy:/etc/caddy/waf-rules.caddy:ro
+      - succezo_caddy_data:/data
+      - succezo_caddy_config:/config
+    depends_on:
+      business-os:
+        condition: service_healthy
+
+volumes:
+  succezo_caddy_data:
+  succezo_caddy_config:
+  succezo_wal_data:

@@ -1,0 +1,155 @@
+# ==============================================================================
+# Succezo Business OS — Caddy v2 Ingress WAF Rule Set (RE2-Compatible)
+# Filters SQL Injection (SQLi), Cross-Site Scripting (XSS), and Path Traversal
+# patterns at the edge proxy before requests reach upstream microservices.
+# ==============================================================================
+
+(succezo_waf_ingress) {
+  # ----------------------------------------------------------------------------
+  # 1. SQL Injection (SQLi) Ingress Rules — URI Path, Query String & Headers
+  # ----------------------------------------------------------------------------
+  @waf_sqli_query {
+    expression `{query}.matches("(?i)(?:union(?:\\s|%20|\\+|/\\*.*?\\*/)+(?:all(?:\\s|%20|\\+)+)?select\\b|(?:\\x27|%27|\\x22|%22|\\b\\d+)(?:\\s|%20|\\+)*(?:or|and)(?:\\s|%20|\\+)+(?:\\d+\\s*=\\s*\\d+|(?:\\x27|%27)[^\\x27%]{0,40}(?:\\x27|%27)\\s*=\\s*(?:\\x27|%27)[^\\x27%]{0,40}|true\\b|1\\b)|(?:;|%3b)(?:\\s|%20|\\+)*(?:drop|delete|truncate|alter|insert|update|create|replace|exec|execute|declare|shutdown)\\b|\\b(?:sleep|benchmark|pg_sleep|waitfor(?:\\s|%20|\\+)+delay|extractvalue|updatexml|load_file)\\s*\\(|\\b(?:information_schema|sysobjects|syscolumns|pg_catalog|xp_cmdshell|into(?:\\s|%20|\\+)+(?:out|dump)file)\\b|(?:/\\*!|%2f\\*!|--(?:\\s|%20|\\+|$)))")`
+  }
+
+  @waf_sqli_path {
+    path_regexp wafsqli (?i)(?:union(?:\s|%20|\+)+(?:all(?:\s|%20|\+)+)?select\b|(?:;|%3b)(?:\s|%20|\+)*(?:drop|delete|truncate|alter|exec)\b|\b(?:information_schema|pg_sleep|waitfor|xp_cmdshell)\b|(?:'|%27)(?:\s|%20|\+)*(?:or|and)(?:\s|%20|\+)+(?:'|%27|\d))
+  }
+
+  @waf_sqli_headers {
+    header_regexp User-Agent (?i)(?:union\s+(?:all\s+)?select\b|'\s*or\s*'?\d|sleep\s*\(|benchmark\s*\(|sqlmap|havij|nikto|acunetix)
+  }
+
+  @waf_sqli_referer {
+    header_regexp Referer (?i)(?:union(?:\s|%20)+select\b|(?:'|%27)(?:\s|%20)*(?:or|and)(?:\s|%20)+(?:\d+=|\x27)|(?:sleep|benchmark|pg_sleep)\s*\()
+  }
+
+  # ----------------------------------------------------------------------------
+  # 2. Cross-Site Scripting (XSS) Ingress Rules — URI Path, Query & Headers
+  # ----------------------------------------------------------------------------
+  @waf_xss_query {
+    expression `{query}.matches("(?i)(?:(?:<|%3c)(?:\\s|%20)*(?:/|%2f)?(?:script|iframe|object|embed|svg|math|applet|meta|base|link|style|form|body|img)\\b|(?:javascript|vbscript|livescript)(?::|%3a)|data(?::|%3a)text(?:/|%2f)(?:html|javascript)|\\bon(?:abort|blur|change|click|dblclick|error|focus|input|keydown|keypress|keyup|load|mousedown|mousemove|mouseout|mouseover|mouseup|pointerenter|reset|resize|scroll|select|submit|toggle|unload|animationstart)\\s*(?:=|%3d)|(?:document\\.(?:cookie|domain|write|location)|window\\.location|eval\\s*\\(|fromcharcode\\s*\\(|expression\\s*\\())")`
+  }
+
+  @waf_xss_path {
+    path_regexp wafxss (?i)(?:(?:<|%3c)(?:/|%2f)?(?:script|iframe|svg|object|embed|img)\b|(?:javascript|vbscript)(?::|%3a)|\bon(?:error|load|click|mouseover|focus)\s*(?:=|%3d)|document\.cookie)
+  }
+
+  @waf_xss_headers {
+    header_regexp User-Agent (?i)(?:<\s*script\b|javascript:|on(?:error|load|click)\s*=|document\.cookie)
+  }
+
+  @waf_xss_referer {
+    header_regexp Referer (?i)(?:(?:<|%3c)\s*script\b|javascript:|on(?:error|load|mouseover)\s*=|document\.cookie)
+  }
+
+  # ----------------------------------------------------------------------------
+  # 3. Path Traversal, Null-Byte & Sensitive Dotfile Probe Blocking
+  # ----------------------------------------------------------------------------
+  @waf_traversal {
+    path_regexp waftrav (?i)(?:\.\./|\.\.\\|%2e%2e|%252e%252e|%00|/\.(?:env|git|hg|svn|htaccess|htpasswd|DS_Store)\b|/etc/passwd|/proc/self|/(?:wp-login\.php|wp-admin|xmlrpc\.php|phpmyadmin))
+  }
+
+  # ----------------------------------------------------------------------------
+  # 4. Immediate Ingress Enforcement (HTTP 403 JSON + Audit Headers)
+  # ----------------------------------------------------------------------------
+  handle @waf_sqli_query {
+    header Content-Type "application/json; charset=utf-8"
+    header Cache-Control "no-store"
+    header X-WAF-Engine "caddy-ingress-waf"
+    header X-WAF-Action "block"
+    header X-WAF-Rule "WAF-SQLI-942100-QUERY"
+    respond `{"ok":false,"code":"WAF_BLOCKED","ruleId":"WAF-SQLI-942100-QUERY","category":"sqli","error":"Request blocked by edge ingress WAF policy."}` 403
+  }
+
+  handle @waf_sqli_path {
+    header Content-Type "application/json; charset=utf-8"
+    header Cache-Control "no-store"
+    header X-WAF-Engine "caddy-ingress-waf"
+    header X-WAF-Action "block"
+    header X-WAF-Rule "WAF-SQLI-942110-PATH"
+    respond `{"ok":false,"code":"WAF_BLOCKED","ruleId":"WAF-SQLI-942110-PATH","category":"sqli","error":"Request blocked by edge ingress WAF policy."}` 403
+  }
+
+  handle @waf_sqli_headers {
+    header Content-Type "application/json; charset=utf-8"
+    header Cache-Control "no-store"
+    header X-WAF-Engine "caddy-ingress-waf"
+    header X-WAF-Action "block"
+    header X-WAF-Rule "WAF-SQLI-942120-HEADER"
+    respond `{"ok":false,"code":"WAF_BLOCKED","ruleId":"WAF-SQLI-942120-HEADER","category":"sqli","error":"Request blocked by edge ingress WAF policy."}` 403
+  }
+
+  handle @waf_sqli_referer {
+    header Content-Type "application/json; charset=utf-8"
+    header Cache-Control "no-store"
+    header X-WAF-Engine "caddy-ingress-waf"
+    header X-WAF-Action "block"
+    header X-WAF-Rule "WAF-SQLI-942130-REFERER"
+    respond `{"ok":false,"code":"WAF_BLOCKED","ruleId":"WAF-SQLI-942130-REFERER","category":"sqli","error":"Request blocked by edge ingress WAF policy."}` 403
+  }
+
+  handle @waf_xss_query {
+    header Content-Type "application/json; charset=utf-8"
+    header Cache-Control "no-store"
+    header X-WAF-Engine "caddy-ingress-waf"
+    header X-WAF-Action "block"
+    header X-WAF-Rule "WAF-XSS-941100-QUERY"
+    respond `{"ok":false,"code":"WAF_BLOCKED","ruleId":"WAF-XSS-941100-QUERY","category":"xss","error":"Request blocked by edge ingress WAF policy."}` 403
+  }
+
+  handle @waf_xss_path {
+    header Content-Type "application/json; charset=utf-8"
+    header Cache-Control "no-store"
+    header X-WAF-Engine "caddy-ingress-waf"
+    header X-WAF-Action "block"
+    header X-WAF-Rule "WAF-XSS-941110-PATH"
+    respond `{"ok":false,"code":"WAF_BLOCKED","ruleId":"WAF-XSS-941110-PATH","category":"xss","error":"Request blocked by edge ingress WAF policy."}` 403
+  }
+
+  handle @waf_xss_headers {
+    header Content-Type "application/json; charset=utf-8"
+    header Cache-Control "no-store"
+    header X-WAF-Engine "caddy-ingress-waf"
+    header X-WAF-Action "block"
+    header X-WAF-Rule "WAF-XSS-941120-HEADER"
+    respond `{"ok":false,"code":"WAF_BLOCKED","ruleId":"WAF-XSS-941120-HEADER","category":"xss","error":"Request blocked by edge ingress WAF policy."}` 403
+  }
+
+  handle @waf_xss_referer {
+    header Content-Type "application/json; charset=utf-8"
+    header Cache-Control "no-store"
+    header X-WAF-Engine "caddy-ingress-waf"
+    header X-WAF-Action "block"
+    header X-WAF-Rule "WAF-XSS-941130-REFERER"
+    respond `{"ok":false,"code":"WAF_BLOCKED","ruleId":"WAF-XSS-941130-REFERER","category":"xss","error":"Request blocked by edge ingress WAF policy."}` 403
+  }
+
+  handle @waf_traversal {
+    header Content-Type "application/json; charset=utf-8"
+    header Cache-Control "no-store"
+    header X-WAF-Engine "caddy-ingress-waf"
+    header X-WAF-Action "block"
+    header X-WAF-Rule "WAF-LFI-930100-TRAVERSAL"
+    respond `{"ok":false,"code":"WAF_BLOCKED","ruleId":"WAF-LFI-930100-TRAVERSAL","category":"traversal","error":"Request blocked by edge ingress WAF policy."}` 403
+  }
+}
+
+# ==============================================================================
+# Edge Transport & Content Security Headers
+# ==============================================================================
+(succezo_security_headers) {
+  header {
+    -Server
+    -X-Powered-By
+    Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+    X-Content-Type-Options "nosniff"
+    Referrer-Policy "strict-origin-when-cross-origin"
+    Permissions-Policy "camera=(self), microphone=(self), geolocation=(self)"
+    Cross-Origin-Opener-Policy "same-origin-allow-popups"
+    Cross-Origin-Resource-Policy "same-site"
+    X-Permitted-Cross-Domain-Policies "none"
+    X-WAF-Engine "caddy-ingress-waf"
+    X-WAF-Status "clean"
+  }
+}

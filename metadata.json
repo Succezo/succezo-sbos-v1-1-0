@@ -1,0 +1,8 @@
+{
+  "name": "Succezo Business OS 1.1",
+  "description": "Modular business workspace and storefront with CRM, commerce, inventory, finance, booking, HR, content and operations.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

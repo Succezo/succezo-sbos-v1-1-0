@@ -1,0 +1,15 @@
+# Robots.txt — Succezo Business OS Platform
+
+User-agent: *
+Allow: /
+
+# Disallow private admin, OAuth callbacks, and API routes
+Disallow: /api/
+Disallow: /auth/
+Disallow: /admin
+Disallow: /_admin/
+Disallow: /private/
+Disallow: /*?*token=
+Disallow: /*?*sessionId=
+
+Sitemap: /sitemap.xml
